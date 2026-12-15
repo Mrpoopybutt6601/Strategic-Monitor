@@ -1,0 +1,60 @@
+{
+  "name": "strategic-monitor",
+  "productName": "Strategic Monitor",
+  "version": "1.1.0",
+  "description": "Live military, geopolitical and economic dashboard",
+  "author": "Strategic Monitor",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "build": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "local.strategicmonitor.app",
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "stage/server",
+        "to": "server"
+      },
+      {
+        "from": "stage/python",
+        "to": "python"
+      }
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "icon": "stage/server/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Strategic Monitor",
+      "artifactName": "StrategicMonitor-Setup.${ext}",
+      "packElevateHelper": false
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
+    }
+  },
+  "overrides": {
+    "tar": "8.1.6"
+  }
+}

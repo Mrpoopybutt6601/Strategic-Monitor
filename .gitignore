@@ -1,0 +1,14 @@
+__pycache__/
+cache/
+node_modules/
+*.exe
+*.log
+# local-only: keys and editor/agent settings never go to GitHub
+windy.key
+*.key
+.env
+.env.*
+secrets*.json
+.claude/
+# local-only scripts (not published)
+desktop/*.ps1

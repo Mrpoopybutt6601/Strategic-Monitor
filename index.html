@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategic Monitor</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link href="vendor/fonts.css" rel="stylesheet">
+<link href="vendor/maplibre-gl.css" rel="stylesheet">
+<link href="ui/style.css" rel="stylesheet">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="cls" role="note">UNCLASSIFIED // OPEN-SOURCE DATA · ESTIMATES · NOT FOR OPERATIONAL OR SAFETY USE</div>
+
+  <!-- ===== top bar ===== -->
+  <header class="top">
+    <div class="brand" title="Strategic Monitor">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7l4.3 2.5v5L12 17l-4.3-2.5v-5z" fill="currentColor" opacity=".85"/></svg>
+      <span>STRATEGIC<b>MONITOR</b></span>
+    </div>
+    <nav class="views" id="views" role="tablist" aria-label="Workspace">
+      <button role="tab" data-view="map" aria-selected="true"></button>
+      <button role="tab" data-view="graph" aria-selected="false"></button>
+      <button role="tab" data-view="table" aria-selected="false"></button>
+    </nav>
+    <div class="omni" id="omni">
+      <span class="ic" id="omniIc"></span>
+      <input id="q" type="search" placeholder="Search objects, places, callsigns, hulls…" autocomplete="off" spellcheck="false" aria-label="Search all objects">
+      <kbd>Ctrl K</kbd>
+      <div class="omni-res" id="omniRes" hidden></div>
+    </div>
+    <div class="top-r">
+      <button class="tb" id="wallBtn" title="Ops wall (W)"><span class="ic"></span><span class="wl">WALL</span></button>
+      <button class="tb" id="bell" title="Alerts"><span class="ic"></span><i class="badge" id="bellN" hidden>0</i></button>
+      <button class="tb health" id="health" title="Feed health"><i class="dot"></i><span id="healthTxt">FEEDS</span></button>
+      <div class="clock" id="clock"></div>
+    </div>
+  </header>
+
+  <!-- ===== left: rail + explorer ===== -->
+  <nav class="rail" id="rail" aria-label="Panels">
+    <button data-panel="queue" aria-pressed="true" title="Triage queue"></button>
+    <button data-panel="explorer" aria-pressed="false" title="Object explorer"></button>
+    <button data-panel="overlays" aria-pressed="false" title="Map overlays"></button>
+    <button data-panel="investigation" aria-pressed="false" title="Investigation"></button>
+    <button data-panel="watch" aria-pressed="false" title="Watch areas &amp; alerts"></button>
+  </nav>
+  <div class="stage" id="stage">
+  <!-- ===== center (full-bleed, panels float above it) ===== -->
+  <main class="center" id="center">
+    <section class="view on" id="v-map">
+      <div id="map"></div>
+      <div class="map-hud tl" id="mapHud"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="selbar glass" id="selbar" hidden></div>
+      <div class="map-hud tr" id="mapTools"></div>
+      <div class="mini glass" id="mini" hidden></div>
+      <div class="coord glass" id="coord"></div>
+      <div class="imgtag glass" id="imgTag" hidden></div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="legend" id="legend"></div>
+    </section>
+    <section class="view" id="v-graph">
+      <canvas id="graph"></canvas>
+      <div class="gbar" id="gbar"></div>
+      <div class="tip" id="gtip" hidden></div>
+    </section>
+    <section class="view" id="v-table">
+      <div class="tbar" id="tbar"></div>
+      <div class="tscroll"><table class="grid" id="grid"></table></div>
+    </section>
+  </main>
+  <aside class="left glass" id="left" aria-label="Explorer"></aside>
+  <div class="wall" id="wall" hidden>
+    <div class="wall-clocks" id="wallClocks"></div>
+    <div class="wall-kpis glass" id="wallKpis"></div>
+    <div class="wall-q glass" id="wallQ"></div>
+    <button class="btn wall-x" id="wallX">Exit wall · Esc</button>
+  </div>
+
+  <!-- ===== right dock ===== -->
+  <aside class="dock glass" id="dock" aria-label="Details">
+    <nav class="dock-tabs" id="dockTabs" role="tablist">
+      <button role="tab" data-dock="inspector" aria-selected="true">Inspector</button>
+      <button role="tab" data-dock="brief" aria-selected="false">Brief</button>
+      <button role="tab" data-dock="reports" aria-selected="false">Reports</button>
+    </nav>
+    <div class="dock-body">
+      <div class="pane on" id="d-inspector"></div>
+      <div class="pane" id="d-brief"></div>
+      <div class="pane" id="d-reports"></div>
+    </div>
+  </aside>
+
+  <!-- ===== timeline (player style) ===== -->
+  <section class="timeline glass" id="timeline" aria-label="Timeline">
+    <div class="tl-ctl">
+      <span class="tl-box" id="tlDate"></span><span class="tl-box" id="tlTime"></span>
+      <div class="tl-tr" id="tlTr">
+        <button data-tr="start" title="Window start"></button>
+        <button data-tr="back" title="Back"></button>
+        <button class="tl-play" id="tlPlay" title="Play / pause (Space)"></button>
+        <button data-tr="fwd" title="Forward"></button>
+        <button data-tr="end" title="Window end"></button>
+      </div>
+      <div class="seg sm" id="tlSpeed"><button data-speed="300">1×</button><button data-speed="900">3×</button><button data-speed="2400">8×</button></div>
+      <button class="tl-mode" id="tlLive" aria-pressed="true"><i></i>LIVE</button>
+      <span class="tl-read" id="tlRead"></span>
+      <div class="seg sm" id="tlSpan"><button data-span="6">6H</button><button data-span="24">24H</button><button data-span="72">72H</button></div>
+    </div>
+    <div class="tl-body">
+      <div class="tl-track" id="tlTrack">
+        <canvas id="tlCanvas"></canvas>
+        <div class="tl-brush" id="tlBrush" hidden><i class="h l"></i><i class="h r"></i></div>
+        <div class="tl-cursor" id="tlCursor" hidden><span id="tlPill"></span></div>
+        <div class="tl-hover" id="tlHover" hidden></div>
+      </div>
+      <div class="tl-leg" id="tlLeg"></div>
+    </div>
+  </section>
+  </div>
+
+  <!-- ===== status bar ===== -->
+  <footer class="status" id="status">
+    <span id="stFeeds"></span>
+    <span class="sp"></span>
+    <span id="stCounts"></span>
+    <span id="stCursor"></span>
+  </footer>
+</div>
+
+<div class="pop" id="healthPop" hidden></div>
+<div class="pop" id="alertPop" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="cambox" id="camBox" hidden></div>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script src="data.js"></script>
+<script src="ui/core.js"></script>
+<script src="ui/ontology.js"></script>
+<script src="ui/map.js"></script>
+<script src="ui/mapx.js"></script>
+<script src="ui/graph.js"></script>
+<script src="ui/app.js"></script>
+</body>
+</html>

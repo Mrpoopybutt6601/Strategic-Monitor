@@ -10,5 +10,3 @@ windy.key
 .env.*
 secrets*.json
 .claude/
-# local-only scripts (not published)
-desktop/*.ps1

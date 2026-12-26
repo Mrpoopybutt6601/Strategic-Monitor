@@ -27,6 +27,25 @@ An open-source situational-awareness workspace: live conflict, air-threat, aircr
 
 **How it's built:** a Python server (standard library only) collects and cleans the feeds, a plain JavaScript page draws them with MapLibre GL, and Electron wraps it as a desktop app.
 
+## Download and install (Windows desktop app)
+
+1. **Get the code:** click **Code → Download ZIP** on this page and unzip it, or clone it:
+   `git clone https://github.com/Mrpoopybutt6601/Strategic-Monitor.git`
+2. **Build the installer** (needs [Node.js](https://nodejs.org/) on the build machine only). In PowerShell, from the project folder:
+   `powershell -ExecutionPolicy Bypass -File desktop/build.ps1`
+   It prints the folder that holds `StrategicMonitor-Setup.exe`.
+3. **Install:** run `StrategicMonitor-Setup.exe`. It installs for the current user, with no admin rights, Python or browser needed. No API keys are required.
+
+- Built with Electron plus a bundled portable Python that runs the server on a random port on this computer only. The server stops whenever the app stops.
+- Server log: `%APPDATA%/Strategic Monitor/server.log`.
+- **To update the installed app after changing the code:** close the app and run `powershell -ExecutionPolicy Bypass -File desktop/update.ps1`. It copies the script, page and data files into the installed app, with no new program involved.
+- A full rebuild is only needed to change `desktop/main.js` or update Electron or Python. The bundled browser engine does not update itself: raise the `electron` version in `desktop/package.json` and rebuild now and then.
+- The app is not code-signed, so Windows SmartScreen or Smart App Control may warn about or block a newly built installer. Don't turn those protections off for this; code signing is the real fix.
+
+### Optional: Windy webcams
+
+Adds webcams in Florida and around the conflict regions (Poland, Romania, Israel, Cyprus, Turkey, Taiwan…). Create a free **Webcams API** key at https://api.windy.com/keys and save it, on one line, in a file named `windy.key` in the project folder. Then run `desktop/update.ps1`, which copies it into this computer's installed app; the installer itself never includes it. The file is in `.gitignore`, and the key is only ever sent to `api.windy.com`, never to the page.
+
 ## Layers and sources
 
 | Layer | Source | Refresh |
@@ -72,7 +91,7 @@ Country risk = 60% curated baseline + up to 35 points from live clash/military r
 - Content Security Policy: scripts, styles and fonts come only from the app itself (`vendor/` holds the libraries). The page may contact only the map tile, imagery and elevation hosts (`MAP` and `IMAGERY` in `server.py`).
 - All feed data is untrusted: text is HTML-escaped, links must be http(s), XML entities are refused inside the parser, downloads and unpacked data are capped, map shapes are bounds-checked, and redirects to plain http, this computer or the local network are refused.
 - Desktop app: sandboxed page with no Node access, no downloads or device permissions, outside links open in the normal browser, modified `app.asar` is refused, and the exe can't be used to run other scripts.
-- Kept current: Electron, the bundled Python and the libraries in `vendor/` are updated every month or two, and build dependencies are audited for known vulnerabilities.
+- Keep current: `npm audit` runs during every build. Update `electron`, the pinned Python in `desktop/build.ps1` and the files in `vendor/` every month or two.
 
 ## Files
 
@@ -88,7 +107,7 @@ Country risk = 60% curated baseline + up to 35 points from live clash/military r
 - `ui/style.css`: the interface styles.
 - `legacy/`: the previous dashboard, kept for reference (not served).
 - `data.js`: curated reference layers.
-- `desktop/`: the Electron desktop wrapper (`main.js`) and its settings.
+- `desktop/`: the Electron desktop wrapper (`main.js`), its settings, and the build (`build.ps1`) and update (`update.ps1`) scripts.
 - `icon.ico`, `icon.png`: app icon.
 - `vendor/`: MapLibre GL JS 5.24.1, hls.js 1.5.20 and the Inter fonts, with licences.
 

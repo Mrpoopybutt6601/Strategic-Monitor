@@ -27,20 +27,37 @@ An open-source situational-awareness workspace: live conflict, air-threat, aircr
 
 **How it's built:** a Python server (standard library only) collects and cleans the feeds, a plain JavaScript page draws them with MapLibre GL, and Electron wraps it as a desktop app.
 
-## Download and install (Windows desktop app)
+## Download and install (Windows 10/11, 64-bit)
 
-1. **Get the code:** click **Code → Download ZIP** on this page and unzip it, or clone it:
+### Easiest: download the installer
+
+1. Open the [latest release](https://github.com/Mrpoopybutt6601/Strategic-Monitor/releases/latest) and download **`StrategicMonitor-Setup.exe`** (about 120 MB).
+2. *Optional, recommended:* check it is the genuine file. In PowerShell run
+   `Get-FileHash "$env:USERPROFILE\Downloads\StrategicMonitor-Setup.exe"`
+   and compare the result with the SHA-256 listed on the release page.
+3. Run it. Because the installer is not code-signed yet, Windows will probably show **"Windows protected your PC"**: click **More info → Run anyway**. (If *Smart App Control* blocks it outright, there is no safe workaround until the app is code-signed; please don't turn that protection off.)
+4. That's it: it installs for your user account, with no admin rights, Python, browser or API keys needed. The app opens by itself, and the live data fills in over about a minute.
+
+### Or build it yourself from the source (for developers)
+
+1. **Get the code:** click **Code → Download ZIP** on this page and unzip it, or run
    `git clone https://github.com/Mrpoopybutt6601/Strategic-Monitor.git`
-2. **Build the installer** (needs [Node.js](https://nodejs.org/) on the build machine only). In PowerShell, from the project folder:
+2. **Install [Node.js](https://nodejs.org/)** (the LTS version). It's only needed to build the installer, not to run the app.
+3. **Open PowerShell in the project folder:** open the folder in File Explorer, right-click an empty spot and choose **Open in Terminal** (on Windows 10: Shift + right-click → *Open PowerShell window here*).
+4. **Build:** paste
    `powershell -ExecutionPolicy Bypass -File desktop/build.ps1`
-   It prints the folder that holds `StrategicMonitor-Setup.exe`.
-3. **Install:** run `StrategicMonitor-Setup.exe`. It installs for the current user, with no admin rights, Python or browser needed. No API keys are required.
+   The first build downloads about 200 MB (Electron and a portable Python) and takes a minute or two.
+5. **What you'll see:** npm prints some warnings, which PowerShell shows in **red**, and an audit summary such as *"7 moderate severity vulnerabilities"*. That's normal: those are in the build tools, not in the app itself, and the script stops on its own if it finds anything serious. It worked if the last line says **`Built in …\dist`**.
+6. **Find the installer:** it's in your temp folder. Open it with
+   `explorer "$env:TEMP\StrategicMonitor-build\dist"`
+   and run **`StrategicMonitor-Setup.exe`** (same Windows warning as above).
+
+### Notes
 
 - Built with Electron plus a bundled portable Python that runs the server on a random port on this computer only. The server stops whenever the app stops.
 - Server log: `%APPDATA%/Strategic Monitor/server.log`.
-- **To update the installed app after changing the code:** close the app and run `powershell -ExecutionPolicy Bypass -File desktop/update.ps1`. It copies the script, page and data files into the installed app, with no new program involved.
+- **To update an installed app after changing the code:** close the app and run `powershell -ExecutionPolicy Bypass -File desktop/update.ps1`. It copies the script, page and data files into the installed app, with no new program involved.
 - A full rebuild is only needed to change `desktop/main.js` or update Electron or Python. The bundled browser engine does not update itself: raise the `electron` version in `desktop/package.json` and rebuild now and then.
-- The app is not code-signed, so Windows SmartScreen or Smart App Control may warn about or block a newly built installer. Don't turn those protections off for this; code signing is the real fix.
 
 ### Optional: Windy webcams
 
